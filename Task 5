@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.Data.Common;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
+using System.Threading.Tasks.Dataflow;
+using System.Xml.Linq;
+using task;
+
+
+namespace task
+{
+    class Task5
+    {
+        static void Main(string[] args)
+        {
+
+
+            Console.Clear();
+
+            int TotalStudents;
+            string[] Subjects = { "English", "Math", "Computer" };
+
+
+            Console.WriteLine("Student Grades Collection System");
+
+
+
+
+            Console.WriteLine("Press anykey to start");
+            {
+                Console.WriteLine("Enter Total Students : ");
+                TotalStudents = int.Parse(Console.ReadLine());
+                string[] studentNames = new string[TotalStudents];
+                int[,] marks = new int[TotalStudents, Subjects.Length];
+
+                GradesCollection[] studentscollection = new GradesCollection[TotalStudents];
+
+                // this part will take each student's name input
+                for (int i = 0; i < TotalStudents; i++)
+                {
+                 
+                    
+
+                    Console.WriteLine("Enter Students Name: ");
+                    string StudentsName = Console.ReadLine();
+                    studentNames[i] = StudentsName;
+
+
+                    if (!StudentsName.All(char.IsLetter) || string.IsNullOrWhiteSpace(StudentsName))
+                    {
+                        i--;
+                        Console.WriteLine("Invalid Name, Please Re-Enter");
+                        continue;
+                    }
+
+                    //this part will take marks input of students  
+
+
+                    for (int j = 0; j < Subjects.Length; j++)
+                    {
+                        while (true)
+                        {
+                            try
+                            {
+
+                                Console.WriteLine($"Enter {Subjects[j]} Marks (Out Of 100) :  ");
+                                marks[i, j] = Convert.ToInt32(Console.ReadLine());
+
+
+                                if (marks[i, j] < 0 || marks[i, j] > 100)
+
+
+                                    throw new ArgumentOutOfRangeException();
+
+                                break;
+                            }
+                            catch (FormatException)
+                            {
+                                Console.WriteLine("Numbers only!");
+                            }
+                            catch (ArgumentOutOfRangeException)
+                            {
+                                Console.WriteLine("Numbers only 0-100 only!");
+                            }
+
+                        }
+                    }
+                    GradesCollection gradesCollection = new GradesCollection(marks, StudentsName, i,0);
+                    studentscollection[i] = gradesCollection;
+                   
+                }
+                //this part will call the sorting method
+
+                GradesCollection.FindTopStudentsort(studentscollection);
+                Console.WriteLine(@"****************Report Card*******************");
+                for (int i = 0; i < studentscollection.Length; i++)
+                {
+                    Console.WriteLine($"Student Name: {studentscollection[i].names.ToUpper()}, Position: {studentscollection[i].position}, Total: {studentscollection[i].total}/300");
+                    Console.WriteLine("****************************************");
+                }
+            }
+
+            Console.ReadKey();
+
+        }
+    }
+
+
+    //this 2nd class will hold each student's data
+    class GradesCollection
+    {
+        public string names;
+        public int[,] SubjectsGrades;
+        public int studentindex;
+        public int total;
+        public int position;
+
+        public GradesCollection(int[,] SubjectsGrades, string names, int studentindex, int position)
+        {
+            this.names = names;
+            this.SubjectsGrades = SubjectsGrades;
+            this.studentindex = studentindex;
+            this.position = position;
+
+            int totalGrades = 0;
+
+
+            for (int j = 0; j < SubjectsGrades.GetLength(1); j++)
+            {
+                totalGrades += SubjectsGrades[studentindex, j];
+
+
+            }
+
+            this.total = totalGrades;
+        }
+
+        // this part will solve the sorting and position assignment
+        public static void FindTopStudentsort(GradesCollection[] AllStudentsData)
+        {
+           
+
+            for (int i = 0; i < AllStudentsData.Length - 1; i++)
+            {
+                for (int j = i + 1; j < AllStudentsData.Length; j++)
+                {
+                    if (AllStudentsData[i].total < AllStudentsData[j].total)
+                    {
+                        var temp = AllStudentsData[i];
+                        AllStudentsData[i] = AllStudentsData[j];
+                        AllStudentsData[j] = temp;
+                    }
+                }
+            }
+            int SamePositionCount = 1;
+            for (int i = 0; i < AllStudentsData.Length; i++)
+            {
+
+              
+
+                if (i> 0 && AllStudentsData[i].total == AllStudentsData[i-1].total)
+                {
+                    AllStudentsData[i].position = SamePositionCount;
+                }
+                else
+                {
+                    AllStudentsData[i].position = i + 1;
+                    SamePositionCount = AllStudentsData[i].position;
+                }
+                   
+            }
+
+        }
+    }
+
+}
